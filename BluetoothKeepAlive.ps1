@@ -1,4 +1,4 @@
-﻿# BluetoothKeyAlive - holder en stille lydstrøm åben, så Bluetooth-headsettet ikke kobler fra ved stilhed.
+﻿# BluetoothKeepAlive - holder en stille lydstrøm åben, så Bluetooth-headsettet ikke kobler fra ved stilhed.
 # Tray-ikon ved uret: højreklik for status, aktiver/deaktiver, log og afslut.
 Add-Type -AssemblyName System.Windows.Forms
 Add-Type -AssemblyName System.Drawing
@@ -20,7 +20,7 @@ function Write-Log([string]$msg) {
 }
 
 function Get-AutostartPath {
-    Join-Path ([Environment]::GetFolderPath('Startup')) 'BluetoothKeyAlive.vbs'
+    Join-Path ([Environment]::GetFolderPath('Startup')) 'BluetoothKeepAlive.vbs'
 }
 function Test-Autostart {
     Test-Path (Get-AutostartPath)
@@ -33,7 +33,7 @@ function Set-Autostart([bool]$on) {
     } else {
         Remove-Item $vbs -Force -ErrorAction SilentlyContinue
         # Ryd også en evt. gammel .lnk fra tidligere versioner
-        Remove-Item (Join-Path ([Environment]::GetFolderPath('Startup')) 'BluetoothKeyAlive.lnk') -Force -ErrorAction SilentlyContinue
+        Remove-Item (Join-Path ([Environment]::GetFolderPath('Startup')) 'BluetoothKeepAlive.lnk') -Force -ErrorAction SilentlyContinue
     }
 }
 # --- Foretrukken lydenhed (sætter Windows' standardafspilningsenhed) ---
@@ -159,7 +159,7 @@ $player.PlayLooping()
 
 $notify = New-Object System.Windows.Forms.NotifyIcon
 $notify.Icon = New-Object System.Drawing.Icon $ico
-$notify.Text = 'BluetoothKeyAlive - holder headset forbundet'
+$notify.Text = 'BluetoothKeepAlive - holder headset forbundet'
 $notify.Visible = $true
 $menu = New-Object System.Windows.Forms.ContextMenuStrip
 $miStatus = $menu.Items.Add('Status: kører')

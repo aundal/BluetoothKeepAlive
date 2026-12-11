@@ -1,4 +1,4 @@
-# BluetoothKeyAlive
+﻿# BluetoothKeepAlive
 
 Et lille Windows-værktøj, der forhindrer dit Bluetooth-headset i at koble fra, hver gang der er et splitsekund uden lyd.
 
@@ -16,7 +16,7 @@ Strømstyring er som regel **ikke** årsagen: Bluetooth-adapterens strømbespare
 
 ## Løsningen
 
-BluetoothKeyAlive afspiller en **stille lydstrøm** (1 sekunds stilhed i loop) på den lydenhed, der er valgt som standard. Fordi lydstrømmen aldrig lukker, bliver headsettet ved med at være forbundet — også i pauserne.
+BluetoothKeepAlive afspiller en **stille lydstrøm** (1 sekunds stilhed i loop) på den lydenhed, der er valgt som standard. Fordi lydstrømmen aldrig lukker, bliver headsettet ved med at være forbundet — også i pauserne.
 
 - Ingen driverændringer, ingen administratorrettigheder.
 - Skærmen slukker stadig som normalt; kun lydstrømmen holdes åben.
@@ -24,7 +24,7 @@ BluetoothKeyAlive afspiller en **stille lydstrøm** (1 sekunds stilhed i loop) p
 
 ## Sådan virker det
 
-1. `BluetoothKeyAlive.ps1` starter `System.Media.SoundPlayer` med `silence.wav` (1 sekunds digital stilhed, 44,1 kHz stereo) i loop.
+1. `BluetoothKeepAlive.ps1` starter `System.Media.SoundPlayer` med `silence.wav` (1 sekunds digital stilhed, 44,1 kHz stereo) i loop.
 2. Et tray-ikon (blåt Bluetooth-symbol) vises ved uret. Højreklik giver:
    - **Status** — oppetid
    - **Aktiveret** — flueben; fjern det for at stoppe den stille lyd uden at lukke programmet
@@ -38,12 +38,12 @@ BluetoothKeyAlive afspiller en **stille lydstrøm** (1 sekunds stilhed i loop) p
 Kræver Windows 10/11 med Windows PowerShell 5.1 (standard).
 
 ```powershell
-git clone https://github.com/aundal/BluetoothKeyAlive.git
-cd BluetoothKeyAlive
+git clone https://github.com/aundal/BluetoothKeepAlive.git
+cd BluetoothKeepAlive
 powershell -ExecutionPolicy Bypass -File .\install.ps1
 ```
 
-`install.ps1` kopierer filerne til `%LOCALAPPDATA%\BluetoothKeyAlive`, opretter Startup-genvejen og starter programmet med det samme.
+`install.ps1` kopierer filerne til `%LOCALAPPDATA%\BluetoothKeepAlive`, opretter Startup-genvejen og starter programmet med det samme.
 
 ## Afinstallation
 
@@ -55,8 +55,8 @@ Stopper processen, fjerner Startup-genvejen og sletter mappen.
 
 ## Manuelt start/stop
 
-- Start: dobbeltklik på `BluetoothKeyAlive.vbs` i Startup-mappen, eller kør
-  `powershell.exe -WindowStyle Hidden -STA -File BluetoothKeyAlive.ps1`
+- Start: dobbeltklik på `BluetoothKeepAlive.vbs` i Startup-mappen, eller kør
+  `powershell.exe -WindowStyle Hidden -STA -File BluetoothKeepAlive.ps1`
 - Stop: højreklik på tray-ikonet → **Afslut** (eller fjern fluebenet ved **Aktiveret** for kun at stoppe lyden).
 
 ## Bemærkninger
