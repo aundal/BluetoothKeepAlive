@@ -71,10 +71,11 @@ namespace BluetoothKeepAlive
         {
             try
             {
+                string fullId = id.StartsWith("{0.0.0.") ? id : "{0.0.0.00000000}." + id;
                 var psi = new ProcessStartInfo
                 {
                     FileName = "powershell.exe",
-                    Arguments = "-NoProfile -ExecutionPolicy Bypass -Command \"Import-Module AudioDeviceCmdlets -ErrorAction Stop; Set-AudioDevice -Id '" + id + "'\"",
+                    Arguments = "-NoProfile -ExecutionPolicy Bypass -Command \"Import-Module AudioDeviceCmdlets -ErrorAction Stop; Set-AudioDevice -Id '" + fullId + "'\"",
                     UseShellExecute = false,
                     CreateNoWindow = true,
                     WindowStyle = ProcessWindowStyle.Hidden
