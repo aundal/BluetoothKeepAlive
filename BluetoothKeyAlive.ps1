@@ -61,7 +61,7 @@ public static class AudioDefault {
         int SetDefaultEndpoint([MarshalAs(UnmanagedType.LPWStr)] string id, int role);
         int SetEndpointVisibility();
     }
-    [ComImport, Guid("F8679F50-850A-41CF-9C72-430F290G0E0D")]
+    [ComImport, Guid("F8679F50-850A-41CF-9C72-430F290F0F0D")]
     class PolicyConfigClient { }
     public static int SetDefault(string id) {
         var pc = (IPolicyConfig)new PolicyConfigClient();
@@ -121,7 +121,7 @@ $miAuto = $menu.Items.Add('Start automatisk')
 $miAuto.CheckOnClick = $true
 $miAuto.Checked = Test-Autostart
 $miPref = $menu.Items.Add('Foretræk enhed')
-$miPref.DropDownOpening.Add({ Update-PreferredMenu })
+$miPref.add_DropDownOpening({ Update-PreferredMenu })
 $miLog = $menu.Items.Add('Åbn log')
 $miFolder = $menu.Items.Add('Åbn mappe')
 $menu.Items.Add('-')
