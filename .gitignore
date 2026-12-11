@@ -1,2 +1,5 @@
-keepalive.log
+﻿keepalive.log
 keepalive.log.old
+preferred-device.txt
+preferred-devices.txt
+dist/

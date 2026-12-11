@@ -31,31 +31,26 @@ BluetoothKeepAlive afspiller en **stille lydstrøm** (1 sekunds stilhed i loop) 
    - **Åbn log** — `keepalive.log` (start, aktiver/deaktiver, afslut og heartbeat én gang i timen)
    - **Åbn mappe**
    - **Afslut**
-3. Ved login starter programmet automatisk via en `.vbs`-genvej i Startup-mappen (oprettet af `install.ps1`).
+3. Ved login starter programmet automatisk via en genvej til BluetoothKeepAlive.exe (launcheren) i Startup-mappen.
 
 ## Installation
 
 Kræver Windows 10/11 med Windows PowerShell 5.1 (standard).
 
-```powershell
-git clone https://github.com/aundal/BluetoothKeepAlive.git
-cd BluetoothKeepAlive
-powershell -ExecutionPolicy Bypass -File .\install.ps1
-```
+Download `BluetoothKeepAlive-Setup.exe` fra [Releases](https://github.com/aundal/BluetoothKeepAlive/releases) og kør den. Installeren:
 
-`install.ps1` kopierer filerne til `%LOCALAPPDATA%\BluetoothKeepAlive`, opretter Startup-genvejen og starter programmet med det samme.
+- kopierer filerne til `%LOCALAPPDATA%\BluetoothKeepAlive`,
+- opretter en genvej i Start-menuen og (valgfrit) autostart ved login,
+- installerer PowerShell-modulet `AudioDeviceCmdlets` (bruges til at sætte standardenheden),
+- og starter programmet med det samme.
 
 ## Afinstallation
 
-```powershell
-powershell -ExecutionPolicy Bypass -File .\uninstall.ps1
-```
-
-Stopper processen, fjerner Startup-genvejen og sletter mappen.
+Brug **Afinstaller BluetoothKeepAlive** i Start-menuen eller Windows' *Fjern programmer*. Afinstalleringen stopper tray-processen først og rydder op i Startup-mappen.
 
 ## Manuelt start/stop
 
-- Start: dobbeltklik på `BluetoothKeepAlive.vbs` i Startup-mappen, eller kør
+- Start: dobbeltklik på BluetoothKeepAlive.exe i installationsmappen, eller kør
   `powershell.exe -WindowStyle Hidden -STA -File BluetoothKeepAlive.ps1`
 - Stop: højreklik på tray-ikonet → **Afslut** (eller fjern fluebenet ved **Aktiveret** for kun at stoppe lyden).
 
