@@ -41,7 +41,7 @@ Source: "..\stop.ps1"; DestDir: "{app}"; Flags: ignoreversion
 [Icons]
 Name: "{group}\BluetoothKeyAlive"; Filename: "powershell.exe"; Parameters: "-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -STA -File ""{app}\BluetoothKeyAlive.ps1"""; WorkingDir: "{app}"; IconFilename: "{app}\bt.ico"
 Name: "{group}\Afinstaller BluetoothKeyAlive"; Filename: "{uninstallexe}"
-Name: "{userstartup}\BluetoothKeyAlive"; Filename: "powershell.exe"; Parameters: "-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -STA -File ""{app}\BluetoothKeyAlive.ps1"""; WorkingDir: "{app}"; IconFilename: "{app}\bt.ico"; Tasks: autostart
+Name: "{userstartup}\BluetoothKeyAlive"; Filename: "{app}\BluetoothKeyAlive.vbs"; WorkingDir: "{app}"; Tasks: autostart
 
 [Run]
 Filename: "powershell.exe"; Parameters: "-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -STA -File ""{app}\BluetoothKeyAlive.ps1"""; Description: "Start BluetoothKeyAlive nu"; Flags: nowait postinstall skipifsilent
@@ -51,3 +51,26 @@ Filename: "powershell.exe"; Parameters: "-NoProfile -ExecutionPolicy Bypass -Fil
 
 [UninstallDelete]
 Type: filesandordirs; Name: "{app}"
+
+[Code]
+procedure CurStepChanged(CurStep: TSetupStep);
+var
+  VBSPath, StartupPath, Content: String;
+begin
+  if CurStep = ssPostInstall then begin
+    StartupPath := ExpandConstant('{userstartup}');
+    VBSPath := StartupPath + '\BluetoothKeyAlive.vbs';
+    Content := 'CreateObject("WScript.Shell").Run "powershell.exe -NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -STA -File ""' + ExpandConstant('{app}') + '\BluetoothKeyAlive.ps1""", 0, False';
+    SaveStringToFile(VBSPath, Content, False);
+  end;
+end;
+
+procedure CurUninstallStepChanged(CurUninstallStep: TUninstallStep);
+var
+  VBSPath: String;
+begin
+  if CurUninstallStep = usPostUninstall then begin
+    VBSPath := ExpandConstant('{userstartup}') + '\BluetoothKeyAlive.vbs';
+    DeleteFile(VBSPath);
+  end;
+end;

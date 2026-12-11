@@ -20,27 +20,22 @@ function Write-Log([string]$msg) {
 }
 
 function Get-AutostartPath {
-    Join-Path ([Environment]::GetFolderPath('Startup')) 'BluetoothKeyAlive.lnk'
+    Join-Path ([Environment]::GetFolderPath('Startup')) 'BluetoothKeyAlive.vbs'
 }
 function Test-Autostart {
     Test-Path (Get-AutostartPath)
 }
 function Set-Autostart([bool]$on) {
-    $lnk = Get-AutostartPath
+    $vbs = Get-AutostartPath
     if ($on) {
-        $sh = New-Object -ComObject WScript.Shell
-        $s = $sh.CreateShortcut($lnk)
-        $s.TargetPath = 'powershell.exe'
-        $s.Arguments = '-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -STA -File "' + $PSCommandPath + '"'
-        $s.WorkingDirectory = $dir
-        $s.IconLocation = $ico
-        $s.Description = 'BluetoothKeyAlive - holder Bluetooth-headset forbundet'
-        $s.Save()
+        $line = 'CreateObject("WScript.Shell").Run "powershell.exe -NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -STA -File ""' + $PSCommandPath + '""", 0, False'
+        Set-Content -Path $vbs -Value $line -Encoding ascii
     } else {
-        Remove-Item $lnk -Force -ErrorAction SilentlyContinue
+        Remove-Item $vbs -Force -ErrorAction SilentlyContinue
+        # Ryd også en evt. gammel .lnk fra tidligere versioner
+        Remove-Item (Join-Path ([Environment]::GetFolderPath('Startup')) 'BluetoothKeyAlive.lnk') -Force -ErrorAction SilentlyContinue
     }
 }
-
 # --- Foretrukken lydenhed (sætter Windows' standardafspilningsenhed) ---
 Add-Type -TypeDefinition @'
 using System;
@@ -124,7 +119,7 @@ $miPref = $menu.Items.Add('Foretræk enhed')
 $miPref.add_DropDownOpening({ Update-PreferredMenu })
 $miLog = $menu.Items.Add('Åbn log')
 $miFolder = $menu.Items.Add('Åbn mappe')
-$menu.Items.Add('-')
+[void]$menu.Items.Add('-')
 $miQuit = $menu.Items.Add('Afslut')
 $notify.ContextMenuStrip = $menu
 
