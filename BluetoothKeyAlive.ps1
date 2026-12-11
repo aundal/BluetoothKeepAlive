@@ -124,7 +124,7 @@ function Update-PreferredMenu {
             $idx = [Array]::IndexOf($list, $item.Tag)
             if ($idx -ge 0) {
                 $item.Checked = $true
-                $item.Text = "$($idx+1). $($item.TagLabel)"
+                $item.Text = "[$($idx+1)] $($item.TagLabel)"
             } else {
                 $item.Checked = $false
                 $item.Text = $item.TagLabel
@@ -143,7 +143,7 @@ function Rebuild-PreferredMenu {
         $mi | Add-Member -NotePropertyName TagLabel -NotePropertyValue $fullLabel
         $mi.CheckOnClick = $false
         $devId = $dev.Id; $devLabel = $dev.Label
-        $handler = [scriptblock]::Create("Toggle-PreferredDevice '$devId' '$devLabel'")
+        $handler = [scriptblock]::Create("Toggle-PreferredDevice '$devId' '$devLabel'; `$miPref.ShowDropDown()")
         $mi.Add_Click($handler)
     }
     if ($list.Count -gt 0) {
