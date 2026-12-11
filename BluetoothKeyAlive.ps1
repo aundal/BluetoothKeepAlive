@@ -64,7 +64,7 @@ function Get-PreferredDevices {
     }
     return $list
 }
-function Save-PreferredDevices([string[]]$list) {
+function Save-PreferredDevices([string[]]$list) {`n    $list = @($list | Where-Object { $_ })
     Set-Content -Path $cfgFile -Value $list -Encoding ascii
 }
 function Set-DefaultDevice([string]$id, [string]$label) {
@@ -142,8 +142,9 @@ function Rebuild-PreferredMenu {
         $mi.Tag = $dev.Id
         $mi | Add-Member -NotePropertyName TagLabel -NotePropertyValue $fullLabel
         $mi.CheckOnClick = $false
-        $id = $dev.Id; $label = $dev.Label
-        $mi.Add_Click({ Toggle-PreferredDevice $id $label })
+        $devId = $dev.Id; $devLabel = $dev.Label
+        $handler = [scriptblock]::Create("Toggle-PreferredDevice '$devId' '$devLabel'")
+        $mi.Add_Click($handler)
     }
     if ($list.Count -gt 0) {
         [void]$miPref.DropDownItems.Add('-')
