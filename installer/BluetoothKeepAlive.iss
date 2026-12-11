@@ -33,15 +33,13 @@ Name: "english"; MessagesFile: "compiler:Default.isl"
 Name: "autostart"; Description: "Start ved login (anbefalet)"; GroupDescription: "Opstart:"; Flags: checkedonce
 
 [Files]
-Source: "..\BluetoothKeepAlive.ps1"; DestDir: "{app}"; Flags: ignoreversion
-Source: "..\launcher\BluetoothKeepAlive.exe"; DestDir: "{app}"; Flags: ignoreversion
+Source: "..\BluetoothKeepAlive.exe"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\bt.ico"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\silence.wav"; DestDir: "{app}"; Flags: ignoreversion
-Source: "..\stop.ps1"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\install-module.ps1"; DestDir: "{app}"; Flags: ignoreversion
 
 [Icons]
-Name: "{group}\BluetoothKeepAlive"; Filename: "powershell.exe"; Parameters: "-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -STA -File ""{app}\BluetoothKeepAlive.ps1"""; WorkingDir: "{app}"; IconFilename: "{app}\bt.ico"
+Name: "{group}\BluetoothKeepAlive"; Filename: "{app}\BluetoothKeepAlive.exe"; WorkingDir: "{app}"; IconFilename: "{app}\bt.ico"
 Name: "{group}\Afinstaller BluetoothKeepAlive"; Filename: "{uninstallexe}"
 Name: "{userstartup}\BluetoothKeepAlive"; Filename: "{app}\BluetoothKeepAlive.exe"; WorkingDir: "{app}"; IconFilename: "{app}\bt.ico"; Tasks: autostart
 
@@ -49,10 +47,10 @@ Name: "{userstartup}\BluetoothKeepAlive"; Filename: "{app}\BluetoothKeepAlive.ex
 Filename: "powershell.exe"; Parameters: "-NoProfile -ExecutionPolicy Bypass -File ""{app}\install-module.ps1"""; Flags: runhidden waituntilterminated; Description: "Installerer AudioDeviceCmdlets-modul"
 [Run]
 Filename: "powershell.exe"; Parameters: "-NoProfile -ExecutionPolicy Bypass -File ""{app}\install-module.ps1"""; Flags: runhidden waituntilterminated; Description: "Installerer AudioDeviceCmdlets-modul"
-Filename: "powershell.exe"; Parameters: "-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -STA -File ""{app}\BluetoothKeepAlive.ps1"""; Description: "Start BluetoothKeepAlive nu"; Flags: nowait postinstall skipifsilent
+Filename: "{app}\BluetoothKeepAlive.exe"; Description: "Start BluetoothKeepAlive nu"; Flags: nowait postinstall skipifsilent
 
 [UninstallRun]
-Filename: "powershell.exe"; Parameters: "-NoProfile -ExecutionPolicy Bypass -File ""{app}\stop.ps1"""; Flags: runhidden; RunOnceId: "StopBluetoothKeepAlive"
+Filename: "taskkill.exe"; Parameters: "/IM BluetoothKeepAlive.exe /F"; Flags: runhidden; RunOnceId: "StopBluetoothKeepAlive"
 
 [UninstallDelete]
 Type: filesandordirs; Name: "{app}"
