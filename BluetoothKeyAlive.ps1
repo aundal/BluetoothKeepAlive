@@ -41,6 +41,68 @@ function Set-Autostart([bool]$on) {
     }
 }
 
+# --- Foretrukken lydenhed (sætter Windows' standardafspilningsenhed) ---
+Add-Type -TypeDefinition @'
+using System;
+using System.Runtime.InteropServices;
+public static class AudioDefault {
+    [ComImport, Guid("870A0365-AA1D-4FBA-9454-9F8D2B1A1E5C"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+    interface IPolicyConfig {
+        int GetMixFormat();
+        int GetDeviceFormat();
+        int ResetDeviceFormat();
+        int SetDeviceFormat();
+        int GetProcessingPeriod();
+        int SetProcessingPeriod();
+        int GetShareMode();
+        int SetShareMode();
+        int GetPropertyValue();
+        int SetPropertyValue();
+        int SetDefaultEndpoint([MarshalAs(UnmanagedType.LPWStr)] string id, int role);
+        int SetEndpointVisibility();
+    }
+    [ComImport, Guid("F8679F50-850A-41CF-9C72-430F290G0E0D")]
+    class PolicyConfigClient { }
+    public static int SetDefault(string id) {
+        var pc = (IPolicyConfig)new PolicyConfigClient();
+        int hr = 0;
+        hr = pc.SetDefaultEndpoint(id, 0); if (hr != 0) return hr;
+        hr = pc.SetDefaultEndpoint(id, 1); if (hr != 0) return hr;
+        hr = pc.SetDefaultEndpoint(id, 2); if (hr != 0) return hr;
+        return 0;
+    }
+}
+'@ -ErrorAction SilentlyContinue
+
+$cfgFile = Join-Path $dir 'preferred-device.txt'
+function Get-PreferredDeviceId {
+    if (Test-Path $cfgFile) { (Get-Content $cfgFile -Raw).Trim() } else { '' }
+}
+function Set-PreferredDevice([string]$id, [string]$label) {
+    Set-Content -Path $cfgFile -Value $id -Encoding ascii
+    $hr = [AudioDefault]::SetDefault($id)
+    if ($hr -eq 0) { Write-Log "Foretrukken enhed sat til: $label" }
+    else { Write-Log "Kunne ikke sætte standardenhed (HRESULT 0x{0:X8}): $label" -f $hr }
+}
+function Get-RenderDevices {
+    $root = 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\MMDevices\Audio\Render'
+    Get-ChildItem $root -ErrorAction SilentlyContinue | ForEach-Object {
+        $p = Get-ItemProperty "$($_.PSPath)\Properties" -ErrorAction SilentlyContinue
+        $name = $p.'{a45c254e-df1c-4efd-8020-67d146a850e0},2'
+        $desc = $p.'{b3f8fa53-0004-438e-9003-51a46e139bfc},6'
+        $state = (Get-ItemProperty $_.PSPath -ErrorAction SilentlyContinue).DeviceState
+        if ($name) {
+            [pscustomobject]@{ Id = $_.PSChildName; Label = "$name ($desc)"; State = $state }
+        }
+    } | Where-Object { $_.State -band 1 } | Sort-Object Label
+}
+function Update-PreferredMenu {
+    $prefId = Get-PreferredDeviceId
+    foreach ($item in $miPref.DropDownItems) {
+        if ($item.Tag) { $item.Checked = ($item.Tag -eq $prefId) }
+    }
+}
+
 $player = New-Object System.Media.SoundPlayer $wav
 $player.PlayLooping()
 
@@ -58,6 +120,8 @@ $miEnabled.Checked = $true
 $miAuto = $menu.Items.Add('Start automatisk')
 $miAuto.CheckOnClick = $true
 $miAuto.Checked = Test-Autostart
+$miPref = $menu.Items.Add('Foretræk enhed')
+$miPref.DropDownOpening.Add({ Update-PreferredMenu })
 $miLog = $menu.Items.Add('Åbn log')
 $miFolder = $menu.Items.Add('Åbn mappe')
 $menu.Items.Add('-')
@@ -80,6 +144,13 @@ $miAuto.Add_Click({
     if ($miAuto.Checked) { Write-Log 'Autostart slået til (genvej i Startup-mappen).' }
     else { Write-Log 'Autostart slået fra (genvej fjernet).' }
 })
+foreach ($dev in (Get-RenderDevices)) {
+    $mi = $miPref.DropDownItems.Add($dev.Label)
+    $mi.Tag = $dev.Id
+    $mi.CheckOnClick = $false
+    $label = $dev.Label; $id = $dev.Id
+    $mi.Add_Click({ Set-PreferredDevice $id $label; Update-PreferredMenu })
+}
 $miQuit.Add_Click({
     $player.Stop()
     $notify.Visible = $false
@@ -96,5 +167,11 @@ $timer.Add_Tick({
 })
 $timer.Start()
 
+$pref = Get-PreferredDeviceId
+if ($pref) {
+    $found = Get-RenderDevices | Where-Object { $_.Id -eq $pref }
+    if ($found) { Set-PreferredDevice $pref $found.Label }
+    else { Write-Log 'Foretrukken enhed ikke tilgængelig ved opstart - springer over.' }
+}
 Write-Log 'Startet (tray). Holder stille lydstrøm åben.'
 [System.Windows.Forms.Application]::Run()
