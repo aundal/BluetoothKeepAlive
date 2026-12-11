@@ -71,6 +71,20 @@ namespace BluetoothKeepAlive
         {
             try
             {
+                // Installer AudioDeviceCmdlets hvis det mangler (engangs-installation)
+                string modPath = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "WindowsPowerShell", "Modules", "AudioDeviceCmdlets");
+                if (!Directory.Exists(modPath))
+                {
+                    var ip = new ProcessStartInfo
+                    {
+                        FileName = "powershell.exe",
+                        Arguments = "-NoProfile -ExecutionPolicy Bypass -Command \"Install-Module AudioDeviceCmdlets -Scope CurrentUser -Force -AllowClobber -ErrorAction SilentlyContinue\"",
+                        UseShellExecute = false,
+                        CreateNoWindow = true,
+                        WindowStyle = ProcessWindowStyle.Hidden
+                    };
+                    using (var ip2 = Process.Start(ip)) { ip2.WaitForExit(120000); }
+                }
                 string fullId = id.StartsWith("{0.0.0.") ? id : "{0.0.0.00000000}." + id;
                 var psi = new ProcessStartInfo
                 {

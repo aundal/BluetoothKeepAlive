@@ -36,7 +36,6 @@ Name: "autostart"; Description: "Start ved login (anbefalet)"; GroupDescription:
 Source: "..\BluetoothKeepAlive.exe"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\bt.ico"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\silence.wav"; DestDir: "{app}"; Flags: ignoreversion
-Source: "..\install-module.ps1"; DestDir: "{app}"; Flags: ignoreversion
 
 [Icons]
 Name: "{group}\BluetoothKeepAlive"; Filename: "{app}\BluetoothKeepAlive.exe"; WorkingDir: "{app}"; IconFilename: "{app}\bt.ico"
@@ -44,9 +43,7 @@ Name: "{group}\Afinstaller BluetoothKeepAlive"; Filename: "{uninstallexe}"
 Name: "{userstartup}\BluetoothKeepAlive"; Filename: "{app}\BluetoothKeepAlive.exe"; WorkingDir: "{app}"; IconFilename: "{app}\bt.ico"; Tasks: autostart
 
 [Run]
-Filename: "powershell.exe"; Parameters: "-NoProfile -ExecutionPolicy Bypass -File ""{app}\install-module.ps1"""; Flags: runhidden waituntilterminated; Description: "Installerer AudioDeviceCmdlets-modul"
 [Run]
-Filename: "powershell.exe"; Parameters: "-NoProfile -ExecutionPolicy Bypass -File ""{app}\install-module.ps1"""; Flags: runhidden waituntilterminated; Description: "Installerer AudioDeviceCmdlets-modul"
 Filename: "{app}\BluetoothKeepAlive.exe"; Description: "Start BluetoothKeepAlive nu"; Flags: nowait postinstall skipifsilent
 
 [UninstallRun]
