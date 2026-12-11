@@ -68,7 +68,7 @@ function Save-PreferredDevices([string[]]$list) {
     Set-Content -Path $cfgFile -Value $list -Encoding ascii
 }
 function Set-DefaultDevice([string]$id, [string]$label) {
-    $ok = Set-AudioDefaultDevice $id
+    $ok = [bool](Set-AudioDefaultDevice $id)
     if ($ok) { Write-Log "Standardenhed sat til: $label" }
     else { Write-Log "Kunne ikke sætte standardenhed: $label" }
     return $ok
@@ -168,7 +168,7 @@ $miEnabled.CheckOnClick = $true
 $miEnabled.Checked = $true
 $miAuto = $menu.Items.Add('Start automatisk')
 $miAuto.CheckOnClick = $true
-$miAuto.Checked = Test-Autostart
+$miAuto.Checked = [bool](Test-Autostart)
 $miPref = $menu.Items.Add('Foretræk enhed')
 $miPref.add_DropDownOpening({ Rebuild-PreferredMenu })
 $miLog = $menu.Items.Add('Åbn log')
