@@ -1,4 +1,4 @@
-﻿; BluetoothKeepAlive - Inno Setup script
+; BluetoothKeepAlive - Inno Setup script
 ; Byg med: ISCC.exe installer\BluetoothKeepAlive.iss
 
 #define MyAppName "BluetoothKeepAlive"
@@ -34,6 +34,7 @@ Name: "autostart"; Description: "Start ved login (anbefalet)"; GroupDescription:
 
 [Files]
 Source: "..\BluetoothKeepAlive.ps1"; DestDir: "{app}"; Flags: ignoreversion
+Source: "..\launcher\BluetoothKeepAlive.exe"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\bt.ico"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\silence.wav"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\stop.ps1"; DestDir: "{app}"; Flags: ignoreversion
@@ -42,7 +43,7 @@ Source: "..\install-module.ps1"; DestDir: "{app}"; Flags: ignoreversion
 [Icons]
 Name: "{group}\BluetoothKeepAlive"; Filename: "powershell.exe"; Parameters: "-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -STA -File ""{app}\BluetoothKeepAlive.ps1"""; WorkingDir: "{app}"; IconFilename: "{app}\bt.ico"
 Name: "{group}\Afinstaller BluetoothKeepAlive"; Filename: "{uninstallexe}"
-Name: "{userstartup}\BluetoothKeepAlive"; Filename: "{app}\BluetoothKeepAlive.vbs"; WorkingDir: "{app}"; Tasks: autostart
+Name: "{userstartup}\BluetoothKeepAlive"; Filename: "{app}\BluetoothKeepAlive.exe"; WorkingDir: "{app}"; IconFilename: "{app}\bt.ico"; Tasks: autostart
 
 [Run]
 Filename: "powershell.exe"; Parameters: "-NoProfile -ExecutionPolicy Bypass -File ""{app}\install-module.ps1"""; Flags: runhidden waituntilterminated; Description: "Installerer AudioDeviceCmdlets-modul"

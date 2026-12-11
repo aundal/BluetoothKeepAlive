@@ -20,20 +20,27 @@ function Write-Log([string]$msg) {
 }
 
 function Get-AutostartPath {
-    Join-Path ([Environment]::GetFolderPath('Startup')) 'BluetoothKeepAlive.vbs'
+    Join-Path ([Environment]::GetFolderPath('Startup')) 'BluetoothKeepAlive.lnk'
 }
 function Test-Autostart {
     Test-Path (Get-AutostartPath)
 }
 function Set-Autostart([bool]$on) {
-    $vbs = Get-AutostartPath
+    $lnk = Get-AutostartPath
+    $startupDir = [Environment]::GetFolderPath('Startup')
     if ($on) {
-        $line = 'CreateObject("WScript.Shell").Run "powershell.exe -NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -STA -File ""' + $PSCommandPath + '""", 0, False'
-        Set-Content -Path $vbs -Value $line -Encoding ascii
+        $exe = Join-Path $dir 'BluetoothKeepAlive.exe'
+        $sh = New-Object -ComObject WScript.Shell
+        $s = $sh.CreateShortcut($lnk)
+        $s.TargetPath = $exe
+        $s.WorkingDirectory = $dir
+        $s.IconLocation = $exe
+        $s.Description = 'BluetoothKeepAlive - holder Bluetooth-headset forbundet'
+        $s.Save()
     } else {
-        Remove-Item $vbs -Force -ErrorAction SilentlyContinue
-        # Ryd også en evt. gammel .lnk fra tidligere versioner
-        Remove-Item (Join-Path ([Environment]::GetFolderPath('Startup')) 'BluetoothKeepAlive.lnk') -Force -ErrorAction SilentlyContinue
+        Remove-Item $lnk -Force -ErrorAction SilentlyContinue
+        # Ryd også en evt. gammel .vbs fra tidligere versioner
+        Remove-Item (Join-Path $startupDir 'BluetoothKeepAlive.vbs') -Force -ErrorAction SilentlyContinue
     }
 }
 # --- Foretrukken lydenhed (sætter Windows' standardafspilningsenhed) ---
