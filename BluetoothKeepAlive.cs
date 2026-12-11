@@ -384,6 +384,14 @@ namespace BluetoothKeepAlive
 
         static void Main()
         {
+            AppDomain.CurrentDomain.UnhandledException += (s, e) =>
+            {
+                try { WriteLog("Ubehandlet fejl: " + e.ExceptionObject); } catch { }
+            };
+            Application.ThreadException += (s, e) =>
+            {
+                try { WriteLog("UI-fejl: " + e.Exception); } catch { }
+            };
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
 
@@ -464,31 +472,8 @@ namespace BluetoothKeepAlive
                 _enumerator = (IMMDeviceEnumerator)new MMDeviceEnumeratorCom();
                 _notificationClient = new DeviceNotificationClient(() =>
                 {
-                    // Kør på UI-tråden via BeginInvoke for at undgå COM-trådproblemer
-                    if (_notify != null)
-                    {
-                        // Simpel: kald direkte (Apply er trådsikker nok til registry/PowerShell)
-                        // Første opstart: aktiver autostart én gang (markeres i registry, så den ikke gør det igen)
-            try
-            {
-                using (var rk = Registry.CurrentUser.OpenSubKey(@"Software\BluetoothKeepAlive", true))
-                {
-                    if (rk == null || rk.GetValue("AutostartInitialized") == null)
-                    {
-                        SetAutostart(true);
-                        _miAuto.Checked = true;
-                        using (var create = Registry.CurrentUser.CreateSubKey(@"Software\BluetoothKeepAlive"))
-                        {
-                            create.SetValue("AutostartInitialized", 1, RegistryValueKind.DWord);
-                        }
-                        WriteLog("Første opstart: autostart aktiveret.");
-                    }
-                }
-            }
-            catch (Exception ex) { WriteLog("Første-opstart tjek fejlede: " + ex.Message); }
-
-            ApplyPreferredPriority();
-                    }
+                    try { ApplyPreferredPriority(); }
+                    catch (Exception ex) { WriteLog("Enhedsaendring fejlede: " + ex.Message); }
                 });
                 _enumerator.RegisterEndpointNotificationCallback(Marshal.GetComInterfaceForObject(_notificationClient, typeof(IMMNotificationClient)));
             }
