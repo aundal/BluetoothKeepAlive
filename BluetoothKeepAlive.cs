@@ -154,7 +154,7 @@ namespace BluetoothKeepAlive
     {
         static string Dir = AppDomain.CurrentDomain.BaseDirectory;
         static string LogFile = Path.Combine(Dir, "keepalive.log");
-        static string WavFile = Path.Combine(Dir, "silence.wav");
+        // Stilhed genereres i hukommelsen (ingen ekstern fil nødvendig)
         static string IcoFile = Path.Combine(Dir, "bt.ico");
         static string CfgFile = Path.Combine(Dir, "preferred-devices.txt");
         static string OldCfgFile = Path.Combine(Dir, "preferred-device.txt");
@@ -249,6 +249,25 @@ namespace BluetoothKeepAlive
                 SavePreferredDevices(list);
                 WriteLog("Tilføjet som prioritet " + list.Count + ": " + label);
             }
+            // Første opstart: aktiver autostart én gang (markeres i registry, så den ikke gør det igen)
+            try
+            {
+                using (var rk = Registry.CurrentUser.OpenSubKey(@"Software\BluetoothKeepAlive", true))
+                {
+                    if (rk == null || rk.GetValue("AutostartInitialized") == null)
+                    {
+                        SetAutostart(true);
+                        _miAuto.Checked = true;
+                        using (var create = Registry.CurrentUser.CreateSubKey(@"Software\BluetoothKeepAlive"))
+                        {
+                            create.SetValue("AutostartInitialized", 1, RegistryValueKind.DWord);
+                        }
+                        WriteLog("Første opstart: autostart aktiveret.");
+                    }
+                }
+            }
+            catch (Exception ex) { WriteLog("Første-opstart tjek fejlede: " + ex.Message); }
+
             ApplyPreferredPriority();
             UpdatePreferredMenu();
         }
@@ -339,16 +358,40 @@ namespace BluetoothKeepAlive
         }
 
         [STAThread]
+        static byte[] BuildSilenceWav()
+        {
+            // 1 sample stilhed (48 bytes) - genereres i hukommelsen
+            using (var ms = new MemoryStream())
+            using (var w = new BinaryWriter(ms))
+            {
+                w.Write(System.Text.Encoding.ASCII.GetBytes("RIFF"));
+                w.Write(36 + 4);
+                w.Write(System.Text.Encoding.ASCII.GetBytes("WAVEfmt "));
+                w.Write(16);
+                w.Write((short)1);
+                w.Write((short)2);
+                w.Write(44100);
+                w.Write(44100 * 2 * 2);
+                w.Write((short)4);
+                w.Write((short)16);
+                w.Write(System.Text.Encoding.ASCII.GetBytes("data"));
+                w.Write(4);
+                w.Write(new byte[4]);
+                w.Flush();
+                return ms.ToArray();
+            }
+        }
+
         static void Main()
         {
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
 
-            _player = new SoundPlayer(WavFile);
+            _player = new SoundPlayer(new MemoryStream(BuildSilenceWav()));
             _player.PlayLooping();
 
             _notify = new NotifyIcon();
-            _notify.Icon = new Icon(IcoFile);
+            _notify.Icon = new Icon(typeof(Program).Assembly.GetManifestResourceStream("BluetoothKeepAlive.bt.ico"));
             _notify.Text = "BluetoothKeepAlive - holder headset forbundet";
             _notify.Visible = true;
 
@@ -425,7 +468,26 @@ namespace BluetoothKeepAlive
                     if (_notify != null)
                     {
                         // Simpel: kald direkte (Apply er trådsikker nok til registry/PowerShell)
-                        ApplyPreferredPriority();
+                        // Første opstart: aktiver autostart én gang (markeres i registry, så den ikke gør det igen)
+            try
+            {
+                using (var rk = Registry.CurrentUser.OpenSubKey(@"Software\BluetoothKeepAlive", true))
+                {
+                    if (rk == null || rk.GetValue("AutostartInitialized") == null)
+                    {
+                        SetAutostart(true);
+                        _miAuto.Checked = true;
+                        using (var create = Registry.CurrentUser.CreateSubKey(@"Software\BluetoothKeepAlive"))
+                        {
+                            create.SetValue("AutostartInitialized", 1, RegistryValueKind.DWord);
+                        }
+                        WriteLog("Første opstart: autostart aktiveret.");
+                    }
+                }
+            }
+            catch (Exception ex) { WriteLog("Første-opstart tjek fejlede: " + ex.Message); }
+
+            ApplyPreferredPriority();
                     }
                 });
                 _enumerator.RegisterEndpointNotificationCallback(Marshal.GetComInterfaceForObject(_notificationClient, typeof(IMMNotificationClient)));
@@ -434,6 +496,25 @@ namespace BluetoothKeepAlive
             {
                 WriteLog("Kunne ikke registrere enhedsændringer: " + ex.Message);
             }
+
+            // Første opstart: aktiver autostart én gang (markeres i registry, så den ikke gør det igen)
+            try
+            {
+                using (var rk = Registry.CurrentUser.OpenSubKey(@"Software\BluetoothKeepAlive", true))
+                {
+                    if (rk == null || rk.GetValue("AutostartInitialized") == null)
+                    {
+                        SetAutostart(true);
+                        _miAuto.Checked = true;
+                        using (var create = Registry.CurrentUser.CreateSubKey(@"Software\BluetoothKeepAlive"))
+                        {
+                            create.SetValue("AutostartInitialized", 1, RegistryValueKind.DWord);
+                        }
+                        WriteLog("Første opstart: autostart aktiveret.");
+                    }
+                }
+            }
+            catch (Exception ex) { WriteLog("Første-opstart tjek fejlede: " + ex.Message); }
 
             ApplyPreferredPriority();
             WriteLog("Startet (tray). Holder stille lydstrøm åben.");

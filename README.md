@@ -46,11 +46,11 @@ Download `BluetoothKeepAlive-Setup.exe` fra [Releases](https://github.com/aundal
 
 ## Afinstallation
 
-Brug **Afinstaller BluetoothKeepAlive** i Start-menuen eller Windows' *Fjern programmer*. Afinstalleringen stopper tray-processen først og rydder op i Startup-mappen.
+Slet exe'en, fjern genvejen BluetoothKeepAlive.lnk fra Startup-mappen, og slet evt. keepalive.log/preferred-devices.txt ved siden af exe'en. Stop programmet først via tray-ikonet → **Afslut**.
 
 ## Manuelt start/stop
 
-- Start: dobbeltklik på BluetoothKeepAlive.exe i installationsmappen, eller kør
+- Start: dobbeltklik på BluetoothKeepAlive.exe, eller kør
   `powershell.exe -WindowStyle Hidden -STA -File BluetoothKeepAlive.ps1`
 - Stop: højreklik på tray-ikonet → **Afslut** (eller fjern fluebenet ved **Aktiveret** for kun at stoppe lyden).
 
