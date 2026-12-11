@@ -37,6 +37,7 @@ Source: "..\BluetoothKeyAlive.ps1"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\bt.ico"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\silence.wav"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\stop.ps1"; DestDir: "{app}"; Flags: ignoreversion
+Source: "..\install-module.ps1"; DestDir: "{app}"; Flags: ignoreversion
 
 [Icons]
 Name: "{group}\BluetoothKeyAlive"; Filename: "powershell.exe"; Parameters: "-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -STA -File ""{app}\BluetoothKeyAlive.ps1"""; WorkingDir: "{app}"; IconFilename: "{app}\bt.ico"
@@ -44,6 +45,9 @@ Name: "{group}\Afinstaller BluetoothKeyAlive"; Filename: "{uninstallexe}"
 Name: "{userstartup}\BluetoothKeyAlive"; Filename: "{app}\BluetoothKeyAlive.vbs"; WorkingDir: "{app}"; Tasks: autostart
 
 [Run]
+Filename: "powershell.exe"; Parameters: "-NoProfile -ExecutionPolicy Bypass -File ""{app}\install-module.ps1"""; Flags: runhidden waituntilterminated; Description: "Installerer AudioDeviceCmdlets-modul"
+[Run]
+Filename: "powershell.exe"; Parameters: "-NoProfile -ExecutionPolicy Bypass -File ""{app}\install-module.ps1"""; Flags: runhidden waituntilterminated; Description: "Installerer AudioDeviceCmdlets-modul"
 Filename: "powershell.exe"; Parameters: "-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -STA -File ""{app}\BluetoothKeyAlive.ps1"""; Description: "Start BluetoothKeyAlive nu"; Flags: nowait postinstall skipifsilent
 
 [UninstallRun]

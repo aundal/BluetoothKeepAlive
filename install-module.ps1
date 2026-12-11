@@ -1,0 +1,1 @@
+﻿Install-Module AudioDeviceCmdlets -Scope CurrentUser -Force -AllowClobber -ErrorAction SilentlyContinue
