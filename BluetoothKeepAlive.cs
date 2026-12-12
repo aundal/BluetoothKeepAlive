@@ -166,6 +166,8 @@ namespace BluetoothKeepAlive
         static ToolStripMenuItem _miStatus, _miEnabled, _miAuto, _miPref;
         static System.Windows.Forms.Timer _heartbeatTimer;
         static DeviceNotificationClient _notificationClient;
+        static System.Windows.Forms.Timer _debounceTimer;
+        static bool _lastNoPreferredLogged = false;
         static IMMDeviceEnumerator _enumerator;
 
         static void WriteLog(string msg)
@@ -207,6 +209,7 @@ namespace BluetoothKeepAlive
 
         static void SetDefaultDevice(string id, string label)
         {
+            _lastNoPreferredLogged = false;
             if (AudioHelper.SetDefault(id))
                 WriteLog("Standardenhed sat til: " + label);
             else
@@ -231,7 +234,7 @@ namespace BluetoothKeepAlive
                     return;
                 }
             }
-            WriteLog("Ingen foretrukken enhed er aktiv - Windows standardvalg beholdes.");
+            if (!_lastNoPreferredLogged) { WriteLog("Ingen foretrukken enhed er aktiv - Windows standardvalg beholdes."); _lastNoPreferredLogged = true; }
         }
 
         static void TogglePreferredDevice(string id, string label)
@@ -472,8 +475,16 @@ namespace BluetoothKeepAlive
                 _enumerator = (IMMDeviceEnumerator)new MMDeviceEnumeratorCom();
                 _notificationClient = new DeviceNotificationClient(() =>
                 {
-                    try { ApplyPreferredPriority(); }
-                    catch (Exception ex) { WriteLog("Enhedsaendring fejlede: " + ex.Message); }
+                    if (_debounceTimer != null) { _debounceTimer.Stop(); _debounceTimer.Dispose(); }
+                    _debounceTimer = new System.Windows.Forms.Timer();
+                    _debounceTimer.Interval = 500;
+                    _debounceTimer.Tick += (s2, e2) =>
+                    {
+                        _debounceTimer.Stop();
+                        try { ApplyPreferredPriority(); }
+                        catch (Exception ex) { WriteLog("Enhedsaendring fejlede: " + ex.Message); }
+                    };
+                    _debounceTimer.Start();
                 });
                 _enumerator.RegisterEndpointNotificationCallback(Marshal.GetComInterfaceForObject(_notificationClient, typeof(IMMNotificationClient)));
             }
